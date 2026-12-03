@@ -5,6 +5,13 @@ Site publicado: https://forja-arcana.vercel.app
 
 ---
 
+## 03/12/2026
+
+### Login voltou a funcionar e o banco não pausa mais
+- **Causa do erro ao entrar**: o Supabase (banco e contas) no plano grátis **pausa o projeto depois de 7 dias sem uso**. Com ele pausado, ninguém conseguia entrar. O projeto foi **reativado** pelo painel do Supabase; nenhum dado foi perdido.
+- **Para não acontecer de novo**: nova rota `/api/manter-ativo` e um **agendamento diário da Vercel** (`vercel.json › crons`, todo dia às 08:17 de Brasília) que faz uma consulta leve ao banco. Conta como uso, então o projeto não pausa mais. Grátis no plano Hobby.
+- **Mensagem mais clara**: se o servidor das contas estiver fora do ar, a tela de entrar agora diz isso, em vez de mostrar um erro técnico em inglês.
+
 ## 18/11/2026 (noite)
 
 ### Importar PDF em grade e arquivos de outros apps (18/11, 22h)

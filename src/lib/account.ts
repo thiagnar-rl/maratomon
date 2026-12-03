@@ -193,5 +193,7 @@ function translate(message: string): string {
   if (m.includes("nickname")) return "Apelido: 3 a 24 letras, números, ponto ou _.";
   if (m.includes("phone")) return "Telefone inválido.";
   if (m.includes("limite de 5")) return "Você pode salvar até 5 endereços.";
+  if (m.includes("failed to fetch") || m.includes("networkerror") || m.includes("load failed") || m.includes("fetch failed") || m.includes("retryable"))
+    return "Não conseguimos falar com o servidor das contas agora. Confira sua internet e tente de novo em alguns minutos.";
   return message;
 }

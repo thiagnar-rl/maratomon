@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)CHANGELOG.md' ':(exclude)README.md' ':(exclude)LEGAL.md' ':(exclude)*.cmd'"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)CHANGELOG.md' ':(exclude)README.md' ':(exclude)LEGAL.md' ':(exclude)*.cmd'",
+  "crons": [
+    {
+      "path": "/api/manter-ativo",
+      "schedule": "17 11 * * *"
+    }
+  ]
 }
