@@ -1,5 +1,6 @@
 import "server-only";
 import type { CardBrief, CardDetail, Rates, SerieDetail, SetBrief, SetDetail } from "./types";
+import { completeSet, PTCG_PREFIX, ptcgCard, ptcgOnlySets, ptcgSetDetail } from "./ptcg";
 import { extraImage } from "./missing-images";
 
 /**
@@ -10,11 +11,12 @@ import { extraImage } from "./missing-images";
 const API = "https://api.tcgdex.net/v2";
 
 /** Tempo de cache (segundos) por tipo de dado. */
-export const REVALIDATE = { catalog: 60 * 60 * 12, card: 60 * 60, rates: 60 * 30 } as const;
+/** Catálogo (coleções e cartas) a cada 6 h; além disso, o agendamento diário renova tudo (tag "tcg-catalog"). */
+export const REVALIDATE = { catalog: 60 * 60 * 6, card: 60 * 60, rates: 60 * 30 } as const;
 
 async function tcgdex<T>(path: string, revalidate: number): Promise<T | null> {
   try {
-    const response = await fetch(`${API}/${path}`, { next: { revalidate } });
+    const response = await fetch(`${API}/${path}`, { next: { revalidate, tags: ["tcg-catalog"] } });
     if (!response.ok) return null;
     return (await response.json()) as T;
   } catch {
@@ -39,14 +41,28 @@ export async function getSeries(): Promise<SerieWithSets[]> {
     Promise.all(list.map((s) => tcgdex<SerieDetail>(`en/series/${s.id}`, REVALIDATE.catalog))),
     portugueseNames(),
   ]);
-  return details
+  const series: SerieWithSets[] = details
     .filter((d): d is SerieDetail => Boolean(d && d.sets?.length))
     .map((d) => ({
       ...d,
       digital: d.id === "tcgp",
       sets: [...d.sets].reverse().map((s) => ({ ...s, namePt: pt.get(s.id) })),
-    }))
-    .sort((a, b) => (b.releaseDate ?? "").localeCompare(a.releaseDate ?? ""));
+    }));
+  // Coleções lançadas que a TCGdex ainda não cadastrou: entram pela Pokémon TCG API, na série certa
+  try {
+    const { setIndex } = await import("./set-index");
+    const known = (await setIndex()).map((s) => ({ name: s.name, releaseDate: s.releaseDate, total: s.total, code: s.code }));
+    const extra = known.length ? await ptcgOnlySets(known) : [];
+    for (const p of extra) {
+      const serie = series.find((s) => s.name.toLowerCase() === p.series.toLowerCase());
+      const brief = { id: `${PTCG_PREFIX}${p.id}`, name: p.name, cardCount: { total: p.total, official: p.printedTotal ?? p.total } };
+      if (serie) serie.sets = [brief, ...serie.sets];
+      else series.push({ id: `ptcg-${p.series}`, name: p.series, releaseDate: p.releaseDate.replace(/\//g, "-"), digital: false, sets: [brief] });
+    }
+  } catch {
+    // segunda fonte fora do ar: segue só com a TCGdex
+  }
+  return series.sort((a, b) => (b.releaseDate ?? "").localeCompare(a.releaseDate ?? ""));
 }
 
 /** Idiomas em que a TCGdex às vezes tem a imagem que falta em inglês (mesma arte). */
@@ -70,17 +86,29 @@ async function fillSetImages(setId: string, cards: CardBrief[]): Promise<CardBri
 }
 
 export async function getSet(id: string): Promise<(SetDetail & { namePt?: string }) | null> {
+  if (id.startsWith(PTCG_PREFIX)) return ptcgSetDetail(id);
   const [set, pt] = await Promise.all([
     tcgdex<SetDetail>(`en/sets/${encodeURIComponent(id)}`, REVALIDATE.catalog),
     portugueseNames(),
   ]);
   if (!set) return null;
-  return { ...set, cards: await fillSetImages(set.id, set.cards ?? []), namePt: pt.get(set.id) };
+  // 1) imagens da tabela e de outros idiomas; 2) o que ainda faltar (cartas e imagens) vem da Pokémon TCG API
+  const cards = await completeSet(set, await fillSetImages(set.id, set.cards ?? []));
+  return { ...set, cards, namePt: pt.get(set.id) };
 }
 
 export async function getCard(id: string): Promise<CardDetail | null> {
   const card = await tcgdex<CardDetail>(`en/cards/${encodeURIComponent(id)}`, REVALIDATE.card);
-  if (!card || card.image) return card;
+  if (!card) {
+    // carta que a TCGdex ainda não tem: monta pela Pokémon TCG API (coleções recém-lançadas)
+    const i = id.lastIndexOf("-");
+    if (i <= 0) return null;
+    const setId = id.slice(0, i);
+    const set = setId.startsWith(PTCG_PREFIX) ? await ptcgSetDetail(setId) : await tcgdex<SetDetail>(`en/sets/${encodeURIComponent(setId)}`, REVALIDATE.catalog);
+    if (!set) return null;
+    return ptcgCard(setId.startsWith(PTCG_PREFIX) ? { ...set, id: setId, name: set.name } : set, id.slice(i + 1));
+  }
+  if (card.image) return card;
   const extra = extraImage(card.set.id, card.localId);
   if (extra) return { ...card, image: extra };
   for (const lang of IMAGE_LANGS) {

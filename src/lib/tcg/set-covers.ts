@@ -103,6 +103,8 @@ const MONS: Record<string, [number, string]> = {
 
 export function setCover(set: { id: string; logo?: string }): SetCover | null {
   if (LOGOS[set.id]) return { type: "logo", src: LOGOS[set.id] };
+  // coleções vindas só da Pokémon TCG API (ainda não estão na TCGdex): logo oficial de lá
+  if (set.id.startsWith("ptcg-")) return { type: "logo", src: PTCG(set.id.slice(5)) };
   if (set.logo) return { type: "logo", src: `${set.logo}.webp` };
   if (CARD_FAN[set.id]) return { type: "cards", srcs: CARD_FAN[set.id].map((c) => `https://assets.tcgdex.net/en/tcgp/${c}/low.webp`) };
   const serie = SERIE_TAG[set.id];

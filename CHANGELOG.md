@@ -5,6 +5,16 @@ Site publicado: https://forja-arcana.vercel.app
 
 ---
 
+## 04/12/2026
+
+### Coleções do TCG completas e atualizadas sozinhas
+- **Segunda fonte automática (Pokémon TCG API)**: quando a TCGdex (fonte principal) ainda não tem todas as cartas ou imagens de uma coleção, o site completa sozinho com a Pokémon TCG API — cartas faltando entram na lista e as imagens que faltavam aparecem, **sem precisar mexer no código a cada lançamento**. Coleções completas não fazem nenhuma chamada extra.
+- **Cartas que só existem na segunda fonte** ganham página própria, com raridade, ilustrador e preços do TCGplayer e da Cardmarket.
+- **Coleção lançada que a TCGdex ainda nem cadastrou** aparece mesmo assim na lista do TCG, na série certa, com logo oficial e todas as cartas.
+- **Atualização mais rápida**: catálogo renovado a cada 6 h (antes 12 h) e, todo dia às 08:17, o agendamento diário renova tudo de uma vez — uma coleção nova entra no site no máximo um dia depois do lançamento.
+- Se uma base pública ainda não listar todas as cartas, a página da coleção avisa quantas estão faltando, em vez de parecer completa.
+- Auditoria antes da mudança: das 221 coleções, 12 estavam incompletas no site (228 cartas e 49 imagens faltando, como My First Battle, Radiant Collection, kit Lycanroc e algumas promos).
+
 ## 03/12/2026
 
 ### Login voltou a funcionar e o banco não pausa mais

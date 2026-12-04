@@ -100,3 +100,8 @@ export function extraImage(setId: string, localId: string): string | null {
     ? `https://images.pokemontcg.io/${set}/${number}.png`
     : `https://images.scrydex.com/pokemon/${set}-${number}/small`;
 }
+
+/** Id da coleção na Pokémon TCG API / Scrydex já conhecido na tabela (dica para achar a coleção certa). */
+export function knownExternalSet(setId: string): string | null {
+  return SETS[setId]?.[0] ?? null;
+}

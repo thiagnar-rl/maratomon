@@ -7,7 +7,7 @@ import { PricedCardGrid } from "@/components/tcg/priced-card-grid";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const revalidate = 43200;
+export const revalidate = 21600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const set = await getSet((await params).id);
@@ -43,6 +43,11 @@ export default async function SetPage({ params }: Props) {
           </div>
         </div>
       </header>
+      {set.cards.length < set.cardCount.total && (
+        <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm">
+          Mostrando <strong>{set.cards.length}</strong> de {set.cardCount.total} cartas: as bases de dados públicas ainda não listam as outras. A página se atualiza sozinha assim que elas forem cadastradas.
+        </p>
+      )}
       <p className="text-sm text-ink-soft">Toque numa carta para ver preços, gráfico e adicionar à sua coleção.</p>
       <PricedCardGrid cards={set.cards} showTotal />
     </div>
