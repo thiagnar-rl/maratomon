@@ -1,4 +1,5 @@
 import { revalidateTag } from "next/cache";
+import { ptcgSets } from "@/lib/tcg/ptcg";
 
 /**
  * Também renova o catálogo do TCG (coleções e cartas novas) uma vez por dia.
@@ -19,7 +20,9 @@ export async function GET(request: Request) {
   revalidateTag("tcg-catalog", "max");
   try {
     const r = await fetch(`${url}/rest/v1/card_price_history?select=day&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: "no-store" });
-    return Response.json({ ok: r.ok, status: r.status, ms: Date.now() - started }, { status: r.ok ? 200 : 502 });
+    // Confere se a segunda fonte do TCG está respondendo (quantas coleções ela conhece)
+    const extra = (await ptcgSets()).length;
+    return Response.json({ ok: r.ok, status: r.status, ms: Date.now() - started, colecoesSegundaFonte: extra }, { status: r.ok ? 200 : 502 });
   } catch (e) {
     return Response.json({ ok: false, erro: e instanceof Error ? e.message : "falhou" }, { status: 502 });
   }

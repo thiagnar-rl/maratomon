@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { normName, normNumber } from "./card-ref";
 import { knownExternalSet } from "./missing-images";
 import type { CardBrief, CardDetail, Pricing, SetDetail } from "./types";
@@ -29,21 +30,31 @@ export type PtcgCard = {
   cardmarket?: { updatedAt: string; prices?: { averageSellPrice?: number; lowPrice?: number; trendPrice?: number; avg1?: number; avg7?: number; avg30?: number } };
 };
 
-/** A API às vezes falha por instantes: tenta 3 vezes antes de desistir. */
-async function get<T>(path: string): Promise<T | null> {
+/** Busca na API; erro vira exceção para NÃO ficar guardado no cache (a próxima visita tenta de novo). */
+async function fetchJson<T>(path: string): Promise<T> {
   const headers: Record<string, string> = {};
   if (process.env.POKEMONTCG_API_KEY) headers["X-Api-Key"] = process.env.POKEMONTCG_API_KEY;
+  let last = "";
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const r = await fetch(`${API}/${path}`, { headers, next: { revalidate: SIX_HOURS, tags: ["tcg-catalog"] } });
+      const r = await fetch(`${API}/${path}`, { headers, cache: "no-store", signal: AbortSignal.timeout(8000) });
       if (r.ok) return (await r.json()) as T;
-      if (r.status === 404) return null;
-    } catch {
-      // tenta de novo
+      last = `HTTP ${r.status}`;
+    } catch (e) {
+      last = e instanceof Error ? e.message : "falhou";
     }
-    await new Promise((ok) => setTimeout(ok, 400 * (attempt + 1)));
+    await new Promise((ok) => setTimeout(ok, 500 * (attempt + 1)));
   }
-  return null;
+  throw new Error(`Pokémon TCG API: ${last}`);
+}
+
+/** A API às vezes cai por instantes: só respostas boas ficam em cache (6 h, renovado também pelo agendamento diário). */
+async function get<T>(path: string): Promise<T | null> {
+  try {
+    return await unstable_cache(() => fetchJson<T>(path), ["ptcg-v1", path], { revalidate: SIX_HOURS, tags: ["tcg-catalog"] })();
+  } catch {
+    return null;
+  }
 }
 
 export async function ptcgSets(): Promise<PtcgSet[]> {
