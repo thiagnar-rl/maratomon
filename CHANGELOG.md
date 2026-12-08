@@ -5,6 +5,16 @@ Site publicado: https://forja-arcana.vercel.app
 
 ---
 
+## 08/12/2026
+
+### Estúdio de unboxing (para TikTok, Reels e Shorts)
+- Nova página **`/estudio`** (link no rodapé): escolha a coleção, o produto e quanto pagou; adicione as cartas que saíram digitando o número (ou por foto da carta). Mostra o **valor de cada carta em reais** (preço do Brasil quando houver), o **total** e o **lucro ou prejuízo**.
+- **Modo placar**: tela cheia vertical com o ranking das cartas e o total, para filmar no fim do vídeo.
+- **Legenda automática** com gancho, as 3 melhores cartas com preço, chamada para comentar e hashtags (inclui a coleção em português e em inglês) — botão Copiar.
+- **Capa do vídeo** 1080×1920 gerada na hora (cartas, total e lucro/prejuízo, com o @), para salvar ou enviar direto ao TikTok.
+- Quem está logado guarda as cartas do unboxing numa pasta "Unboxings" da coleção. A sessão fica salva no aparelho até começar outra.
+- **Origem do cadastro**: links com `?origem=tiktok` (ex.: no link da bio) ficam registrados na conta criada, para medir quantas contas vieram de cada rede.
+
 ## 04/12/2026
 
 ### Coleções do TCG completas e atualizadas sozinhas

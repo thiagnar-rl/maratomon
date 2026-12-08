@@ -15,6 +15,7 @@ export function Footer() {
           <Link className="text-ink-soft hover:text-ink" href="/tcg">TCG</Link>
           <Link className="text-ink-soft hover:text-ink" href="/colecao">Minha coleção</Link>
           <Link className="text-ink-soft hover:text-ink" href="/minha-jornada">Minha jornada</Link>
+          <Link className="text-ink-soft hover:text-ink" href="/estudio">Estúdio de unboxing</Link>
           <Link className="text-ink-soft hover:text-ink" href="/sobre">Sobre o projeto</Link>
           <Link className="text-ink-soft hover:text-ink" href="/termos">Termos de uso</Link>
           <Link className="text-ink-soft hover:text-ink" href="/privacidade">Privacidade (LGPD)</Link>

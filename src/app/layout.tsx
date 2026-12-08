@@ -1,3 +1,4 @@
+import { OriginTracker } from "@/components/origin-tracker";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body className="min-h-dvh flex flex-col">
+        <OriginTracker />
         <ProgressProvider>
           <Header />
           <main className="flex-1">{children}</main>

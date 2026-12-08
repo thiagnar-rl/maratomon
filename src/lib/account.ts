@@ -34,13 +34,23 @@ export function useUser(): User | null | undefined {
 
 // ---------- Entrar / criar conta ----------
 
+/** De onde a pessoa veio (ex.: link da bio do TikTok com ?origem=tiktok), guardado na primeira visita. */
+function signupOrigin(): { origem?: string } {
+  try {
+    const o = localStorage.getItem("forja:origem");
+    return o ? { origem: o } : {};
+  } catch {
+    return {};
+  }
+}
+
 export async function signUpWithEmail(input: { name: string; email: string; password: string; marketing: boolean }) {
   const { data, error } = await client().auth.signUp({
     email: input.email,
     password: input.password,
     options: {
       emailRedirectTo: redirect("/conta"),
-      data: { full_name: input.name, terms_accepted: true, marketing_opt_in: input.marketing },
+      data: { full_name: input.name, terms_accepted: true, marketing_opt_in: input.marketing, ...signupOrigin() },
     },
   });
   if (error) throw new Error(translate(error.message));

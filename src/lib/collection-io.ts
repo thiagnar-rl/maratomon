@@ -417,8 +417,14 @@ async function readImage(file: File, onProgress?: (msg: string) => void): Promis
   const numbered = lines.filter((l) => l.number && l.total);
   if (numbered.length >= 2) return lines.filter((l) => l.number || (l.quantity > 1 && l.name && l.name.length > 3));
   onProgress?.("Parece uma carta: lendo nome e número…");
+  const r = await readCardCanvas(canvas);
+  if (!r.number && !r.name) return numbered;
+  return [{ raw: `Foto: ${[r.name, r.number && `${r.number}/${r.total}`].filter(Boolean).join(" ")}`, quantity: 1, name: r.name, number: r.number, total: r.total, setCode: r.setCode }];
+}
+
+/** Lê nome, número e sigla de uma foto de UMA carta (recorte central na proporção da carta). */
+async function readCardCanvas(canvas: HTMLCanvasElement) {
   const { readCard } = await import("@/lib/card-ocr");
-  // recorte central na proporção da carta
   const ratio = 63 / 88;
   let w = canvas.width;
   let h = w / ratio;
@@ -430,9 +436,12 @@ async function readImage(file: File, onProgress?: (msg: string) => void): Promis
   card.width = Math.round(Math.min(1100, w));
   card.height = Math.round(card.width / ratio);
   card.getContext("2d")!.drawImage(canvas, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h, 0, 0, card.width, card.height);
-  const r = await readCard(card);
-  if (!r.number && !r.name) return numbered;
-  return [{ raw: `Foto: ${[r.name, r.number && `${r.number}/${r.total}`].filter(Boolean).join(" ")}`, quantity: 1, name: r.name, number: r.number, total: r.total, setCode: r.setCode }];
+  return readCard(card);
+}
+
+/** Foto de uma carta (câmera do celular ou arquivo) → nome, número, total e sigla. */
+export async function readCardPhoto(file: File) {
+  return readCardCanvas(await imageToCanvas(file));
 }
 
 export type ImportResult = { kind: ImportKind; lines: ImportLine[] };
