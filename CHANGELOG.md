@@ -7,6 +7,10 @@ Site publicado: https://forja-arcana.vercel.app
 
 ## 08/12/2026
 
+### TikTok oficial: @forja.arcanatcg
+- Botão **"Siga no TikTok"** no rodapé de todas as páginas e no topo do Estúdio de unboxing (link com `?origem=site`).
+- O @ padrão do Estúdio (placar, legenda e capa vertical) agora é **@forja.arcanatcg**.
+
 ### Estúdio de unboxing (para TikTok, Reels e Shorts)
 - Nova página **`/estudio`** (link no rodapé): escolha a coleção, o produto e quanto pagou; adicione as cartas que saíram digitando o número (ou por foto da carta). Mostra o **valor de cada carta em reais** (preço do Brasil quando houver), o **total** e o **lucro ou prejuízo**.
 - **Modo placar**: tela cheia vertical com o ranking das cartas e o total, para filmar no fim do vídeo.

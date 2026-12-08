@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     image: typeof c.image === "string" && ALLOWED.test(c.image) ? c.image.replace(/\/low\.webp$/, "/high.webp") : null,
     value: typeof c.value === "number" ? c.value : null,
   }));
-  const handle = String(body.handle ?? "@forjaarcana").slice(0, 30);
+  const handle = String(body.handle ?? "@forja.arcanatcg").slice(0, 30);
   const big = cards[0];
   const rest = cards.slice(1);
 

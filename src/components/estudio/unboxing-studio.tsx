@@ -10,6 +10,8 @@ import { useProgress } from "@/lib/progress/hooks";
 import { normName, normNumber } from "@/lib/tcg/card-ref";
 import { formatMoney } from "@/lib/tcg/prices";
 import type { PricedCard } from "@/lib/tcg/types";
+import { siteConfig } from "@/lib/site";
+import { TikTokIcon } from "@/components/footer";
 
 /**
  * Estúdio de unboxing: monta o placar do vídeo (valor de cada carta, total, lucro/prejuízo),
@@ -41,7 +43,7 @@ export function UnboxingStudio() {
   const [pulls, setPulls] = useState<Pull[]>([]);
   const [prices, setPrices] = useState<Record<string, PricedCard>>({});
   const [q, setQ] = useState("");
-  const [handle, setHandle] = useState("@forjaarcana");
+  const [handle, setHandle] = useState("@forja.arcanatcg");
   const [caption, setCaption] = useState("");
   const [captionEdited, setCaptionEdited] = useState(false);
   const [scoreboard, setScoreboard] = useState(false);
@@ -260,7 +262,12 @@ export function UnboxingStudio() {
           <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Estúdio de unboxing</h1>
           <p className="mt-1 max-w-xl text-ink-soft">Adicione as cartas que saíram: o placar, a legenda e a capa do vídeo ficam prontos na hora.</p>
         </div>
-        <button type="button" onClick={reset} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold">↺ Novo unboxing</button>
+        <div className="flex flex-wrap gap-2">
+          <a href={siteConfig.tiktok.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-bg transition hover:-translate-y-0.5">
+            <TikTokIcon /> {siteConfig.tiktok.handle}
+          </a>
+          <button type="button" onClick={reset} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold">↺ Novo unboxing</button>
+        </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
